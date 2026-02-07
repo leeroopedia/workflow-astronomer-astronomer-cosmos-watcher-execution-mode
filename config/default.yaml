@@ -1,0 +1,74 @@
+# Watcher Execution Mode - Default Configuration
+# ================================================
+# This file defines the default parameters for running dbt projects
+# using Cosmos's Watcher (producer-consumer) execution pattern.
+
+# DAG configuration
+dag:
+  dag_id: "watcher_dbt_dag"
+  schedule: "@daily"
+  catchup: false
+  max_active_runs: 1
+  tags:
+    - "dbt"
+    - "cosmos"
+    - "watcher"
+
+# dbt project settings
+project:
+  # Path to the dbt project directory on the Airflow worker
+  dbt_project_path: "/usr/local/airflow/dags/dbt/my_project"
+  # Optional: path to a pre-built manifest.json
+  manifest_path: null
+  # Optional: environment variables passed to dbt
+  env_vars: {}
+  # Optional: dbt --vars
+  dbt_vars: {}
+  # Enable partial parsing for faster dbt startup
+  partial_parse: true
+
+# dbt profile settings
+profile:
+  # dbt profile name (must match profiles.yml or profile mapping)
+  profile_name: "default"
+  # dbt target name
+  target_name: "dev"
+  # Airflow connection ID for automatic profile mapping
+  # Set to null if using profiles_yml_filepath instead
+  conn_id: "airflow_db"
+  # Optional: path to an existing profiles.yml
+  profiles_yml_filepath: null
+
+# Execution configuration
+execution:
+  # Must be "watcher" for this workflow
+  execution_mode: "watcher"
+  # Invocation mode: "dbt_runner" (real-time events) or "subprocess" (batch results)
+  # dbt_runner is recommended for real-time per-model status updates
+  invocation_mode: "dbt_runner"
+  # Path to the dbt CLI executable (only needed for subprocess mode)
+  dbt_executable_path: "dbt"
+
+# Render configuration (controls which dbt nodes are included)
+render:
+  # dbt select expressions (e.g., ["path:models/staging", "tag:daily"])
+  select: []
+  # dbt exclude expressions (e.g., ["tag:deprecated"])
+  exclude: []
+  # How to load the dbt graph: "automatic", "dbt_ls", "dbt_manifest", "custom"
+  load_method: "automatic"
+  # How tests are grouped: "after_each", "after_all", "none", "build"
+  test_behavior: "after_each"
+
+# Operator arguments (passed to both producer and consumer tasks)
+operator:
+  # Run dbt deps before the build
+  install_deps: true
+  # Whether consumer sensors use async deferral (recommended: true)
+  deferrable: true
+  # Maximum time for the entire dbt build (seconds)
+  execution_timeout_seconds: 3600
+  # Seconds between XCom polls for consumer sensors
+  poke_interval: 10
+  # Maximum total wait time for consumer sensors (seconds)
+  timeout: 3600

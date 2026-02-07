@@ -1,0 +1,19 @@
+# Core dependencies
+apache-airflow>=2.8.0
+astronomer-cosmos>=1.11.0
+dbt-core>=1.5.0
+
+# Database adapter (choose one for your project)
+# dbt-postgres>=1.5.0
+# dbt-snowflake>=1.5.0
+# dbt-bigquery>=1.5.0
+# dbt-redshift>=1.5.0
+
+# Optional: for deferrable sensor support
+asgiref>=3.5.0
+
+# Optional: for profile mapping
+pydantic>=1.10.0
+
+# Testing
+pytest>=7.0.0
